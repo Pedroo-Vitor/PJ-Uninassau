@@ -15,6 +15,7 @@ def create_app(config_class=Config):
     from . import models  # noqa: F401
     from .auth.errors import register_jwt_handlers
     from .routes import register_blueprints
+    register_jwt_handlers(jwt)
     register_blueprints(app)
 
     return app
