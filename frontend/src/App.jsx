@@ -1,28 +1,42 @@
-import { Button, Stack, Typography } from '@mui/material'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import MobileFrame from './components/MobileFrame'
+import ProtectedRoute from './auth/ProtectedRoute'
 import { useAuth } from './auth/useAuth'
+import { homeDoPerfil } from './auth/perfis'
+import Login from './pages/Login'
+import Home from './pages/Home'
+
+// Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
+function Raiz() {
+  const { user } = useAuth()
+  return <Navigate to={homeDoPerfil(user.perfil)} replace />
+}
 
 export default function App() {
-  const { user, carregando, login, logout } = useAuth()
-
   return (
     <MobileFrame>
-      <Stack spacing={2} sx={{ p: 2 }}>
-        <Typography variant="h5">Teste do AuthContext</Typography>
-        <Typography>
-          {carregando
-            ? 'Carregando sessão...'
-            : user
-              ? `Logado: ${user.nome} (${user.perfil})`
-              : 'Sem sessão'}
-        </Typography>
-        <Button variant="contained" onClick={() => login('aluno@sgpj.local', 'Senha@123')}>
-          Entrar como aluno
-        </Button>
-        <Button variant="outlined" onClick={logout}>
-          Sair
-        </Button>
-      </Stack>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Raiz />} />
+        </Route>
+
+        <Route element={<ProtectedRoute roles={['assistido']} />}>
+          <Route path="/assistido" element={<Home titulo="Assistido" />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['aluno']} />}>
+          <Route path="/aluno" element={<Home titulo="Aluno" />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['professor']} />}>
+          <Route path="/professor" element={<Home titulo="Professor" />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['gestao']} />}>
+          <Route path="/gestao" element={<Home titulo="Gestão" />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </MobileFrame>
   )
 }
