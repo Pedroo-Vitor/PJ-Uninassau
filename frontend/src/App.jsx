@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Button, Stack, Typography } from '@mui/material'
+import MobileFrame from './components/MobileFrame'
 import api from './api/client'
 
 export default function App() {
@@ -10,5 +12,13 @@ export default function App() {
       .catch((err) => setStatus(`Falha: ${err.message}`))
   }, [])
 
-  return <h1>{status}</h1>
+  return (
+    <MobileFrame>
+      <Stack spacing={2} sx={{ p: 2 }}>
+        <Typography variant="h5">SGPJ</Typography>
+        <Typography>{status}</Typography>
+        <Button variant="contained">Botão de teste</Button>
+      </Stack>
+    </MobileFrame>
+  )
 }
