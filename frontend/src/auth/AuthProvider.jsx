@@ -34,8 +34,8 @@ export default function AuthProvider({ children }) {
     return () => window.removeEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirar)
   }, [])
 
-  const login = useCallback(async (email, senha) => {
-    const { data } = await api.post('/auth/login', { email, senha })
+  const login = useCallback(async (identificador, senha, perfil) => {
+    const { data } = await api.post('/auth/login', { identificador, senha, perfil })
     localStorage.setItem(TOKEN_KEY, data.access_token)
     setUser(data.usuario)
     return data.usuario

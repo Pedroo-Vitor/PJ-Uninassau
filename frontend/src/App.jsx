@@ -5,6 +5,8 @@ import { useAuth } from './auth/useAuth'
 import { homeDoPerfil } from './auth/perfis'
 import Login from './pages/Login'
 import Home from './pages/Home'
+import EsqueceuSenha from './pages/EsqueceuSenha'
+import PrimeiroAcesso from './pages/PrimeiroAcesso'
 
 // Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
 function Raiz() {
@@ -17,6 +19,8 @@ export default function App() {
     <MobileFrame>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/esqueceu-senha" element={<EsqueceuSenha />} />
+        <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Raiz />} />
