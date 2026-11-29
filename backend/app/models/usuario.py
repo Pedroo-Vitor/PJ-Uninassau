@@ -78,6 +78,7 @@ class Aluno(db.Model):
         db.Integer, db.ForeignKey("usuario.id"), nullable=False, unique=True
     )
     matricula = db.Column(db.String(20), nullable=False, unique=True)
+    telefone = db.Column(db.String(20))
     periodo = db.Column(db.Integer)
 
     usuario = db.relationship("Usuario", back_populates="aluno")
@@ -94,6 +95,7 @@ class Professor(db.Model):
         db.Integer, db.ForeignKey("usuario.id"), nullable=False, unique=True
     )
     matricula = db.Column(db.String(20), nullable=False, unique=True)
+    telefone = db.Column(db.String(20))
 
     usuario = db.relationship("Usuario", back_populates="professor")
     casos = db.relationship("Caso", back_populates="professor")
