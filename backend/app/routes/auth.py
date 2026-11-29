@@ -1,6 +1,7 @@
 from flask import Blueprint, g, jsonify, request
 
 from ..auth import login_required
+from ..schemas.usuario import usuario_para_dict
 from ..models.usuario import PERFIS
 from ..services.auth_service import (
     ContaInativa, CredenciaisInvalidas, PerfilIncorreto, autenticar, gerar_token,
@@ -32,10 +33,10 @@ def login():
         return jsonify(erro="Conta desativada. Procure a equipe da Prática Jurídica."), 403
     except PerfilIncorreto:
         return jsonify(erro="O perfil selecionado não corresponde a esta conta."), 403
-    return jsonify(access_token=gerar_token(usuario), usuario=usuario.to_dict()), 200
+    return jsonify(access_token=gerar_token(usuario), usuario=usuario_para_dict(usuario)), 200
 
 
 @bp.get("/auth/me")
 @login_required
 def me():
-    return jsonify(usuario=g.usuario_atual.to_dict()), 200
+    return jsonify(usuario=usuario_para_dict(g.usuario_atual)), 200

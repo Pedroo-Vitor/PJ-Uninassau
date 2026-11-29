@@ -6,6 +6,7 @@ from .assistidos import bp as assistidos_bp
 from .auth import bp as auth_bp
 from .health import bp as health_bp
 from .usuarios import bp as usuarios_bp
+from .casos import bp as casos_bp
 
 
 def _tratar_erro_negocio(erro):
@@ -26,4 +27,5 @@ def register_blueprints(app):
     app.register_blueprint(assistidos_bp, url_prefix="/api")
     app.register_error_handler(ErroNegocio, _tratar_erro_negocio)
     app.register_error_handler(ValidationError, _tratar_erro_validacao)
-    # depois: atendimentos, casos, atividades, documentos, prazos, dashboard
+    app.register_blueprint(casos_bp, url_prefix="/api")
+    # depois: atividades, documentos, prazos, dashboard
