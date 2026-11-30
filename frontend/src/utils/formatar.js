@@ -1,0 +1,19 @@
+// 'AAAA-MM-DD' -> 'DD/MM/AAAA' (sem new Date, para não deslocar o dia por fuso).
+export function dataBr(iso) {
+  if (!iso) return ''
+  const [ano, mes, dia] = iso.slice(0, 10).split('-')
+  return `${dia}/${mes}/${ano}`
+}
+
+// '20260001' -> '20****01'
+export function mascararMatricula(matricula) {
+  if (!matricula || matricula.length < 5) return matricula ?? ''
+  return `${matricula.slice(0, 2)}****${matricula.slice(-2)}`
+}
+
+// Data de hoje no fuso do navegador, 'AAAA-MM-DD' (valor do <input type="date">).
+export function hojeLocal() {
+  const d = new Date()
+  const dois = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`
+}

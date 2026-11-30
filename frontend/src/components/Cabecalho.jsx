@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material'
 import { cores } from '../theme'
+import BotaoPerfil from './BotaoPerfil'
 
 // Se existir src/assets/logo-npj.png (ou .svg/.webp), ele aparece no quadrado
 // amarelo. Sem o arquivo, aparece o texto "NPJ" no lugar.
@@ -10,7 +11,9 @@ const logos = import.meta.glob('../assets/logo-npj.{png,svg,webp}', {
 })
 const logoUrl = Object.values(logos)[0]
 
-export default function Cabecalho() {
+// portal: texto do selo amarelo ("Portal do Aluno"). Quando informado, o cabeçalho
+// também mostra o ícone de perfil à direita (telas logadas).
+export default function Cabecalho({ portal }) {
   return (
     <Box component="header">
       <Box
@@ -78,7 +81,28 @@ export default function Cabecalho() {
           >
             Núcleo de Prática Jurídica
           </Typography>
+          {portal && (
+            <Typography
+              component="span"
+              sx={{
+                display: 'inline-block',
+                mt: 1,
+                px: 0.5,
+                bgcolor: cores.amarelo, // COR de fundo do selo "Portal do Aluno"
+                color: cores.azul, // COR do texto do selo
+                fontSize: 11, // TAMANHO DA FONTE do selo
+                fontWeight: 700,
+              }}
+            >
+              {portal}
+            </Typography>
+          )}
         </Box>
+        {portal && (
+          <Box sx={{ ml: 'auto' }}>
+            <BotaoPerfil />
+          </Box>
+        )}
       </Box>
       {/* Faixa amarela e vermelha */}
       <Box sx={{ height: 3, bgcolor: cores.amarelo }} />

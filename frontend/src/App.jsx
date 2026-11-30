@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import MobileFrame from './components/MobileFrame'
+import LayoutPortal from './components/LayoutPortal'
 import ProtectedRoute from './auth/ProtectedRoute'
 import { useAuth } from './auth/useAuth'
 import { homeDoPerfil } from './auth/perfis'
@@ -7,6 +8,12 @@ import Login from './pages/Login'
 import Home from './pages/Home'
 import EsqueceuSenha from './pages/EsqueceuSenha'
 import PrimeiroAcesso from './pages/PrimeiroAcesso'
+import HomeAluno from './pages/aluno/HomeAluno'
+import MeusCasos from './pages/aluno/MeusCasos'
+import DetalheCaso from './pages/aluno/DetalheCaso'
+import RegistrarAtendimento from './pages/aluno/RegistrarAtendimento'
+import VisualizarAtendimento from './pages/aluno/VisualizarAtendimento'
+import SecaoEmConstrucao from './pages/aluno/SecaoEmConstrucao'
 
 // Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
 function Raiz() {
@@ -29,9 +36,20 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['assistido']} />}>
           <Route path="/assistido" element={<Home titulo="Assistido" />} />
         </Route>
+
         <Route element={<ProtectedRoute roles={['aluno']} />}>
-          <Route path="/aluno" element={<Home titulo="Aluno" />} />
+          <Route element={<LayoutPortal />}>
+            <Route path="/aluno" element={<HomeAluno />} />
+            <Route path="/aluno/casos" element={<MeusCasos />} />
+            <Route path="/aluno/casos/:casoId/atendimentos/novo" element={<RegistrarAtendimento />} />
+            <Route path="/aluno/casos/:casoId/atendimentos/:atendimentoId" element={<VisualizarAtendimento />} />
+            <Route path="/aluno/casos/:casoId/:aba?" element={<DetalheCaso />} />
+            <Route path="/aluno/atividades" element={<SecaoEmConstrucao titulo="Atividades" />} />
+            <Route path="/aluno/orientacoes" element={<SecaoEmConstrucao titulo="Orientações" />} />
+            <Route path="/aluno/eventos" element={<SecaoEmConstrucao titulo="Eventos" />} />
+          </Route>
         </Route>
+
         <Route element={<ProtectedRoute roles={['professor']} />}>
           <Route path="/professor" element={<Home titulo="Professor" />} />
         </Route>

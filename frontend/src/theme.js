@@ -12,6 +12,12 @@ export const cores = {
   // Estimadas a partir das imagens do Figma (não estavam na sua lista):
   azulClaro: '#EEF2FF', // fundo do perfil selecionado
   fundoInfo: '#F1F5F9', // caixinhas de aviso
+    // Estimadas a partir das imagens do Figma (situação do caso e da atividade):
+  verde: '#1B6B4F', // "Em andamento" e "Entregue"
+  verdeClaro: '#E9F8F0',
+  laranja: '#E6A445', // "Pendente" e "No prazo"
+  laranjaClaro: '#FEF3C7',
+  vermelhoClaro: '#FDECEF', // fundo de "Encerrado" e "Fora do prazo"
 }
 
 const theme = createTheme({
