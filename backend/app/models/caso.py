@@ -106,11 +106,13 @@ class Atividade(db.Model):
     professor_id = db.Column(db.Integer, db.ForeignKey("professor.id"))
     titulo = db.Column(db.String(150), nullable=False)
     descricao = db.Column(db.Text)
+    observacao = db.Column(db.Text)  # "Observação!" da tela da atividade
     status = db.Column(
         db.String(20), nullable=False, default="pendente", index=True
     )  # ver STATUS_ATIVIDADE
     resposta = db.Column(db.Text)
     prazo = db.Column(db.Date)
+    criada_em = db.Column(db.DateTime, default=datetime.now)  # "Data da atribuição"
     entregue_em = db.Column(db.DateTime)
     validada_em = db.Column(db.DateTime)
 
@@ -121,6 +123,8 @@ class Atividade(db.Model):
 
 
 class Prazo(db.Model):
+    """Prazo de atividade (atividade_id preenchido) ou evento avulso, como audiência."""
+
     __tablename__ = "prazo"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -128,8 +132,11 @@ class Prazo(db.Model):
         db.Integer, db.ForeignKey("caso.id"), nullable=False, index=True
     )
     atividade_id = db.Column(db.Integer, db.ForeignKey("atividade.id"))
-    descricao = db.Column(db.String(200), nullable=False)
+    descricao = db.Column(db.String(200), nullable=False)  # título mostrado em Eventos
     data = db.Column(db.Date, nullable=False, index=True)
+    hora = db.Column(db.Time)
+    local = db.Column(db.String(150))
+    observacao = db.Column(db.Text)
     concluido = db.Column(db.Boolean, nullable=False, default=False)
 
     caso = db.relationship("Caso", back_populates="prazos")
@@ -165,12 +172,12 @@ class Orientacao(db.Model):
     professor_id = db.Column(
         db.Integer, db.ForeignKey("professor.id"), nullable=False
     )
+    titulo = db.Column(db.String(150))  # obrigatório na API; nulo no banco p/ linhas antigas
     texto = db.Column(db.Text, nullable=False)
     criado_em = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
     caso = db.relationship("Caso", back_populates="orientacoes")
     professor = db.relationship("Professor")
-
 
 class Historico(db.Model):
     """Rastreabilidade (RF11 / RN-06): quem fez o quê, quando e em qual caso."""
