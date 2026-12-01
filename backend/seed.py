@@ -1,9 +1,9 @@
 import os
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from app import create_app
 from app.extensions import db
-from app.models.caso import Atendimento, Caso
+from app.models.caso import Atendimento, Atividade, Caso, Orientacao, Prazo
 from app.models.usuario import (
     PERFIL_ALUNO,
     PERFIL_ASSISTIDO,
@@ -188,6 +188,90 @@ def seed_casos():
     db.session.commit()
     return criados
 
+def seed_acompanhamento():
+    """Atividades, prazos, eventos e orientações de desenvolvimento. Idempotente."""
+    hoje, agora = date.today(), datetime.now()
+    caso = db.session.scalar(db.select(Caso).filter_by(numero_processo="2026.0841-A"))
+    encerrado = db.session.scalar(db.select(Caso).filter_by(numero_processo="2026.0412-D"))
+    if caso is None or encerrado is None:
+        print("Rode seed_casos antes: faltam os casos 2026.0841-A / 2026.0412-D.")
+        return 0
+    prof = _por_email("professor@sgpj.local")
+    criados = 0
+
+    # título, descrição, observação, aluno, prazo, status, resposta, entregue_em
+    atividades = [
+        ("Elaborar petição inicial",
+         "Elaborar a petição inicial com base nas informações do caso, observando os requisitos legais aplicáveis.",
+         "Confira o modelo disponibilizado antes de iniciar a redação.",
+         "aluno@sgpj.local", hoje + timedelta(days=10), "pendente", None, None),
+        ("Preparar relatório do atendimento jurídico",
+         "Elaborar um relatório contendo o resumo do atendimento realizado, os fatos relatados e os documentos apresentados.",
+         "Organize o relatório por tópicos.",
+         "aluno@sgpj.local", hoje - timedelta(days=5), "pendente", None, None),
+        ("Organizar documentos do assistido",
+         "Organizar e conferir os documentos fornecidos pelo assistido, verificando se estão legíveis.",
+         "Documentos conferidos e atividade enviada ao professor para avaliação.",
+         "aluno@sgpj.local", hoje + timedelta(days=3), "entregue",
+         "Conferi e organizei os documentos pessoais, o comprovante de residência e os comprovantes de despesas.",
+         agora - timedelta(hours=3)),
+        ("Pesquisar jurisprudência sobre pensão alimentícia",
+         "Levantar decisões recentes sobre fixação de pensão alimentícia.",
+         None, "lucas@sgpj.local", hoje + timedelta(days=6), "pendente", None, None),
+    ]
+    for titulo, descricao, obs, email, prazo, status, resposta, entregue_em in atividades:
+        if db.session.scalar(db.select(Atividade).filter_by(caso_id=caso.id, titulo=titulo)):
+            continue
+        atividade = Atividade(
+            caso_id=caso.id, aluno_id=_por_email(email).aluno.id, professor_id=prof.professor.id,
+            titulo=titulo, descricao=descricao, observacao=obs, prazo=prazo, status=status,
+            resposta=resposta, criada_em=agora - timedelta(days=15), entregue_em=entregue_em,
+        )
+        db.session.add(atividade)
+        db.session.flush()
+        db.session.add(Prazo(
+            caso_id=caso.id, atividade_id=atividade.id, descricao=f"Entrega: {titulo}",
+            data=prazo, concluido=status in ("entregue", "validada"),
+        ))
+        registrar(caso.id, prof.id, "atividade_criada", f"Atividade criada: {titulo}")
+        criados += 1
+
+    # eventos avulsos: caso, título, data, hora, local, observação
+    eventos = [
+        (caso, "Audiência de Conciliação e Medição", hoje + timedelta(days=12), time(14, 0),
+         "Fórum Rodolfo Aureliano - Sala 302",
+         "Trazer documento oficial com fotos e comprovantes de residência."),
+        (encerrado, "Audiência de Conciliação", hoje - timedelta(days=60), time(10, 0),
+         "Google Meet", None),
+    ]
+    for c, titulo, data, hora, local, obs in eventos:
+        if db.session.scalar(db.select(Prazo).filter_by(caso_id=c.id, descricao=titulo, atividade_id=None)):
+            continue
+        db.session.add(Prazo(caso_id=c.id, descricao=titulo, data=data, hora=hora, local=local, observacao=obs))
+        criados += 1
+
+    orientacoes = [
+        ("Revisar fundamentos legais da petição inicial",
+         "Estou reenviando a atividade referente ao caso de Ação de Alimentos e Guarda, pois é necessário "
+         "aprofundar a fundamentação jurídica e organizar melhor os argumentos apresentados. Revisem os "
+         "dispositivos legais aplicáveis e verifiquem se os pedidos estão devidamente justificados.",
+         agora - timedelta(days=3)),
+        ("Verifiquem os atendimentos",
+         "Pessoal, estou solicitando a revisão do relatório de atendimento, pois algumas informações "
+         "importantes precisam ser complementadas. Verifiquem se o histórico está descrito de forma clara.",
+         agora - timedelta(days=10)),
+    ]
+    for titulo, texto, criado_em in orientacoes:
+        if db.session.scalar(db.select(Orientacao).filter_by(caso_id=caso.id, titulo=titulo)):
+            continue
+        db.session.add(Orientacao(
+            caso_id=caso.id, professor_id=prof.professor.id, titulo=titulo, texto=texto, criado_em=criado_em,
+        ))
+        registrar(caso.id, prof.id, "orientacao_registrada", f"Orientação registrada: {titulo}")
+        criados += 1
+
+    db.session.commit()
+    return criados
 
 if __name__ == "__main__":
     app = create_app()
@@ -197,3 +281,4 @@ if __name__ == "__main__":
         for _, email, perfil, _dados in USUARIOS:
             print(f"  {perfil:<10} {email}")
         print(f"{seed_casos()} caso(s) criado(s).")
+        print(f"{seed_acompanhamento()} item(ns) de acompanhamento criado(s).")
