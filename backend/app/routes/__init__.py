@@ -1,5 +1,6 @@
 from flask import jsonify
 from marshmallow import ValidationError
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from ..services.erros import ErroNegocio
 from .assistidos import bp as assistidos_bp
@@ -10,6 +11,7 @@ from .casos import bp as casos_bp
 from .atividades import bp as atividades_bp
 from .orientacoes import bp as orientacoes_bp
 from .prazos import bp as prazos_bp
+from .documentos import bp as documentos_bp
 
 
 def _tratar_erro_negocio(erro):
@@ -23,6 +25,10 @@ def _tratar_erro_validacao(erro):
     return jsonify(erro="Dados inválidos.", detalhes=erro.messages), 400
 
 
+def _tratar_arquivo_grande(_erro):
+    return jsonify(erro="O arquivo excede o tamanho máximo permitido (16 MB)."), 413
+
+
 def register_blueprints(app):
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
@@ -30,8 +36,10 @@ def register_blueprints(app):
     app.register_blueprint(assistidos_bp, url_prefix="/api")
     app.register_error_handler(ErroNegocio, _tratar_erro_negocio)
     app.register_error_handler(ValidationError, _tratar_erro_validacao)
+    app.register_error_handler(RequestEntityTooLarge, _tratar_arquivo_grande)
     app.register_blueprint(casos_bp, url_prefix="/api")
     app.register_blueprint(atividades_bp, url_prefix="/api")
     app.register_blueprint(orientacoes_bp, url_prefix="/api")
     app.register_blueprint(prazos_bp, url_prefix="/api")
-    # depois: documentos, dashboard
+    app.register_blueprint(documentos_bp, url_prefix="/api")
+    # depois: dashboard

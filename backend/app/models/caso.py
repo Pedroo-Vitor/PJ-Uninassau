@@ -5,6 +5,7 @@ from ..extensions import db
 SITUACOES_CASO = ("em_andamento", "pendente", "encerrado")
 STATUS_ATIVIDADE = ("pendente", "entregue", "validada", "revisao")
 MODALIDADES_ATENDIMENTO = ("presencial", "online")
+STATUS_DOCUMENTO = ("em_analise", "validado")
 
 caso_aluno = db.Table(
     "caso_aluno",
@@ -153,8 +154,13 @@ class Documento(db.Model):
         db.Integer, db.ForeignKey("usuario.id"), nullable=False
     )
     nome_original = db.Column(db.String(255), nullable=False)
-    caminho = db.Column(db.String(255), nullable=False)
+    caminho = db.Column(db.String(255), nullable=False)  # só o nome do arquivo em uploads/
     tipo_mime = db.Column(db.String(100))
+    tamanho = db.Column(db.Integer)  # bytes; nulo em linhas antigas
+    status = db.Column(
+        db.String(20), nullable=False, default="em_analise",
+        server_default="em_analise", index=True,
+    )  # ver STATUS_DOCUMENTO
     criado_em = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
     caso = db.relationship("Caso", back_populates="documentos")

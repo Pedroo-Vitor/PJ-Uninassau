@@ -101,3 +101,8 @@ def test_corpo_invalido(client, usuarios, corpo):
 
 def test_corpo_que_nao_e_json(client, usuarios):
     assert client.post(URL, data="texto puro").status_code == 400
+
+def test_login_do_assistido_devolve_cpf_mascarado(client, usuarios):
+    corpo = entrar(client, "111.444.777-35", perfil="assistido").get_json()
+    assert corpo["usuario"]["cpf_mascarado"] == "111.***.***-35"
+    assert "111.444.777-35" not in str(corpo)

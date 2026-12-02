@@ -45,6 +45,11 @@ class UsuarioAtualizarSchema(BaseSchema):
     matricula = fields.String(validate=MATRICULA)
     periodo = fields.Integer(allow_none=True, validate=PERIODO)
 
+def _mascarar_cpf(cpf):
+    """000.000.000-00 -> 000.***.***-00 (minimização de dados, LGPD)."""
+    if not cpf or len(cpf) != 14:
+        return None
+    return f"{cpf[:3]}.***.***-{cpf[-2:]}"
 
 def usuario_para_dict(usuario) -> dict:
     dados = usuario.to_dict()
@@ -55,5 +60,6 @@ def usuario_para_dict(usuario) -> dict:
         perfil_id=linha.id if linha else None,  # id em aluno/professor/assistido (usado nos vínculos)
         matricula=getattr(linha, "matricula", None),
         periodo=getattr(linha, "periodo", None),
+        cpf_mascarado=_mascarar_cpf(getattr(linha, "cpf", None)),
     )
     return dados
