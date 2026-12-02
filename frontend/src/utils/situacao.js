@@ -26,3 +26,8 @@ export function estadoDaAtividade(atividade) {
   if (atividade.status === 'validada' || atividade.status === 'revisao') return atividade.status
   return atividade.situacao_prazo
 }
+
+export const ESTADOS_DOCUMENTO = {
+  validado: { rotulo: 'Validado', cor: cores.verde, fundo: cores.verdeClaro },
+  em_analise: { rotulo: 'Em análise', cor: cores.laranja, fundo: cores.laranjaClaro },
+}

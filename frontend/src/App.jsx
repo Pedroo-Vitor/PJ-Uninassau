@@ -19,6 +19,7 @@ import AbaEventos from './pages/aluno/AbaEventos'
 import PaginaLista from './pages/aluno/PaginaLista'
 import VisualizarAtividade from './pages/aluno/VisualizarAtividade'
 import VisualizarOrientacao from './pages/aluno/VisualizarOrientacao'
+import HomeAssistido from './pages/assistido/HomeAssistido'
 
 // Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
 function Raiz() {
@@ -39,7 +40,12 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute roles={['assistido']} />}>
-          <Route path="/assistido" element={<Home titulo="Assistido" />} />
+          <Route element={<LayoutPortal />}>
+            <Route path="/assistido" element={<HomeAssistido />} />
+            <Route path="/assistido/casos" element={<MeusCasos />} />
+            <Route path="/assistido/casos/:casoId/atendimentos/:atendimentoId" element={<VisualizarAtendimento />} />
+            <Route path="/assistido/casos/:casoId/:aba?" element={<DetalheCaso />} />
+          </Route>
         </Route>
 
         <Route element={<ProtectedRoute roles={['aluno']} />}>

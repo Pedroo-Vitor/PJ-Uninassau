@@ -2,17 +2,18 @@ import { Link as RouterLink, Navigate, useParams } from 'react-router-dom'
 import { Alert, Box, CircularProgress } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { obterCaso } from '../../api/casos'
+import { usePortal } from '../../auth/usePortal'
 import { cores } from '../../theme'
 import { mensagemDeErro } from '../../utils/erros'
 import VoltarLink from '../../components/VoltarLink'
-import AvisoEmConstrucao from '../../components/AvisoEmConstrucao'
 import VisaoGeral from './VisaoGeral'
 import AbaAtendimentos from './AbaAtendimentos'
 import AbaAtividades from './AbaAtividades'
 import AbaOrientacoes from './AbaOrientacoes'
 import AbaEventos from './AbaEventos'
+import AbaDocumentos from './AbaDocumentos'
 
-const ABAS = [
+const ABAS_ALUNO = [
   { id: 'visao-geral', rotulo: 'Visão Geral' },
   { id: 'eventos', rotulo: 'Eventos' },
   { id: 'atendimentos', rotulo: 'Atendimentos' },
@@ -20,30 +21,34 @@ const ABAS = [
   { id: 'atividades', rotulo: 'Atividades' },
   { id: 'orientacoes', rotulo: 'Orientações' },
 ]
+// A pessoa atendida não vê atividades nem orientações (são internas da equipe).
+const ABAS_ASSISTIDO = ABAS_ALUNO.filter((a) => !['atividades', 'orientacoes'].includes(a.id))
 
 export default function DetalheCaso() {
   const { casoId, aba = 'visao-geral' } = useParams()
+  const { base, eAssistido } = usePortal()
+  const abas = eAssistido ? ABAS_ASSISTIDO : ABAS_ALUNO
   const { data: caso, isPending, error } = useQuery({
     queryKey: ['caso', casoId],
     queryFn: () => obterCaso(casoId),
   })
 
-  if (!ABAS.some((a) => a.id === aba)) {
-    return <Navigate to={`/aluno/casos/${casoId}`} replace />
+  if (!abas.some((a) => a.id === aba)) {
+    return <Navigate to={`${base}/casos/${casoId}`} replace />
   }
 
   return (
     <>
-      <VoltarLink para="/aluno/casos">Voltar para meus casos</VoltarLink>
+      <VoltarLink para={`${base}/casos`}>Voltar para meus casos</VoltarLink>
 
       <Box sx={{ display: 'flex', gap: 0.75, overflowX: 'auto', mb: 3 }}>
-        {ABAS.map((a) => {
+        {abas.map((a) => {
           const ativa = a.id === aba
           return (
             <Box
               key={a.id}
               component={RouterLink}
-              to={`/aluno/casos/${casoId}/${a.id}`}
+              to={`${base}/casos/${casoId}/${a.id}`}
               replace
               sx={{
                 flex: '1 0 auto',
@@ -68,7 +73,7 @@ export default function DetalheCaso() {
       {error && <Alert severity="error">{mensagemDeErro(error, 'Caso não encontrado.')}</Alert>}
       {caso && aba === 'visao-geral' && <VisaoGeral caso={caso} />}
       {caso && aba === 'atendimentos' && (
-        <AbaAtendimentos casoId={casoId} podeRegistrar={caso.situacao !== 'encerrado'} />
+        <AbaAtendimentos casoId={casoId} podeRegistrar={!eAssistido && caso.situacao !== 'encerrado'} />
       )}
       {caso && aba === 'eventos' && (
         <AbaEventos casoId={casoId} titulo="Próximos eventos" corTitulo={cores.vermelho} fixa="proximos" />
@@ -77,7 +82,9 @@ export default function DetalheCaso() {
       {caso && aba === 'orientacoes' && (
         <AbaOrientacoes casoId={casoId} titulo="Orientações do professor(a)" comTotal />
       )}
-      {caso && aba === 'documentos' && <AvisoEmConstrucao titulo="Documentos" />}
+      {caso && aba === 'documentos' && (
+        <AbaDocumentos casoId={casoId} podeAnexar={caso.situacao !== 'encerrado'} />
+      )}
     </>
   )
 }

@@ -2,9 +2,10 @@ import { Box, Divider, Link, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { cores } from '../theme'
+import { TELEFONE_NPJ } from '../config/npj'
 
-// TODO (RF-07): trocar pelo canal oficial de contato do NPJ.
-const LINK_CONTATO = '#'
+// RF-07: por enquanto o canal é o telefone do NPJ (config/npj.js).
+const LINK_CONTATO = `tel:+55${TELEFONE_NPJ.replace(/\D/g, '')}`
 
 export function VoltarParaLogin() {
   return (

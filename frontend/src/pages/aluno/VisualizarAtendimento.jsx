@@ -13,8 +13,10 @@ import { mensagemDeErro } from '../../utils/erros'
 import { ROTULO_MODALIDADE } from '../../utils/situacao'
 import VoltarLink from '../../components/VoltarLink'
 import CartaoInfo from '../../components/CartaoInfo'
+import { usePortal } from '../../auth/usePortal'
 
 export default function VisualizarAtendimento() {
+  const { base, eAssistido } = usePortal()
   const { casoId, atendimentoId } = useParams()
   const { data: a, isPending, error } = useQuery({
     queryKey: ['atendimento', casoId, atendimentoId],
@@ -23,7 +25,7 @@ export default function VisualizarAtendimento() {
 
   return (
     <>
-      <VoltarLink para={`/aluno/casos/${casoId}/atendimentos`}>Voltar</VoltarLink>
+      <VoltarLink para={`${base}/casos/${casoId}/atendimentos`}>Voltar</VoltarLink>
       {isPending && <CircularProgress size={24} />}
       {error && <Alert severity="error">{mensagemDeErro(error, 'Atendimento não encontrado.')}</Alert>}
       {a && (
@@ -52,9 +54,11 @@ export default function VisualizarAtendimento() {
           <CartaoInfo icone={FolderOpenOutlined} rotulo="Caso">
             {a.caso.titulo} - {a.caso.assistido?.nome}
           </CartaoInfo>
-          <Typography sx={{ color: cores.cinzaTexto, fontSize: 11, mt: 2 }}>
-            Editar e excluir atendimento entram em uma etapa futura.
-          </Typography>
+          {!eAssistido && (
+            <Typography sx={{ color: cores.cinzaTexto, fontSize: 11, mt: 2 }}>
+              Editar e excluir atendimento entram em uma etapa futura.
+            </Typography>
+          )}
         </Box>
       )}
     </>

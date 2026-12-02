@@ -8,8 +8,10 @@ import VoltarLink from '../../components/VoltarLink'
 import TituloSecao from '../../components/TituloSecao'
 import FiltroChips from '../../components/FiltroChips'
 import CartaoCaso from '../../components/CartaoCaso'
+import { usePortal } from '../../auth/usePortal'
 
 export default function MeusCasos() {
+  const { base, eAssistido } = usePortal()
   const [situacao, setSituacao] = useState(undefined) // undefined = todos
   const { data, isPending, error } = useQuery({
     queryKey: ['casos', { situacao }],
@@ -26,10 +28,10 @@ export default function MeusCasos() {
 
   return (
     <>
-      <VoltarLink para="/aluno">Voltar para a tela inicial</VoltarLink>
+      <VoltarLink para={base}>Voltar para a tela inicial</VoltarLink>
       <TituloSecao sx={{ mb: 0 }}>Meus casos</TituloSecao>
       <Typography sx={{ color: cores.cinzaTexto, fontSize: 14, mb: 1.5 }}>
-        Casos vinculados à sua matrícula.
+        {eAssistido ? 'Casos vinculados ao seu CPF.' : 'Casos vinculados à sua matrícula.'}
       </Typography>
       <FiltroChips opcoes={opcoes} valor={situacao} onChange={setSituacao} />
       <div style={{ height: 16 }} />

@@ -22,3 +22,11 @@ export function hojeLocal() {
 export function horaBr(iso) {
   return iso ? iso.slice(11, 16) : ''
 }
+
+// 2516582 -> '2.4 MB' (o design usa ponto decimal)
+export function tamanhoBr(bytes) {
+  if (bytes == null) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}

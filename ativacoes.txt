@@ -1,7 +1,7 @@
 Ativar backend: 
 >> cd backend
 >> venv\Scripts\Activate.ps1
->> flask -app run run
+>> flask -app run run / flask run
 
 Ativar frontend 
 >> npm run lint

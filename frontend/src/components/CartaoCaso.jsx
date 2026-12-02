@@ -4,6 +4,7 @@ import { cores } from '../theme'
 import { SITUACOES } from '../utils/situacao'
 import { dataBr } from '../utils/formatar'
 import ChipSituacao from './ChipSituacao'
+import { usePortal } from '../auth/usePortal'
 
 function Linha({ rotulo, children }) {
   return (
@@ -20,6 +21,7 @@ function Linha({ rotulo, children }) {
 
 // Cartão de caso (Home e Meus casos). mostrarAutor: linha "Autor(a)" (só na Home).
 export default function CartaoCaso({ caso, mostrarAutor = false }) {
+  const { base } = usePortal()
   const estilo = SITUACOES[caso.situacao] ?? SITUACOES.pendente
   const alunos = caso.alunos.map((a) => a.nome).join(' & ')
   return (
@@ -52,7 +54,7 @@ export default function CartaoCaso({ caso, mostrarAutor = false }) {
       <Linha rotulo="Abertura">{dataBr(caso.data_abertura)}</Linha>
       <Button
         component={RouterLink}
-        to={`/aluno/casos/${caso.id}`}
+        to={`${base}/casos/${caso.id}`}
         fullWidth
         variant="outlined"
         sx={{

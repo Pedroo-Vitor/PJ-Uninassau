@@ -7,6 +7,7 @@ import { cores } from '../../theme'
 import { dataBr } from '../../utils/formatar'
 import { mensagemDeErro } from '../../utils/erros'
 import FiltroChips from '../../components/FiltroChips'
+import { usePortal } from '../../auth/usePortal'
 
 const OPCOES = [
   { valor: 'atuais', rotulo: 'Atuais' },
@@ -14,6 +15,7 @@ const OPCOES = [
 ]
 
 export default function AbaAtendimentos({ casoId, podeRegistrar }) {
+  const { base } = usePortal()
   const [periodo, setPeriodo] = useState('atuais')
   const { data, isPending, error } = useQuery({
     queryKey: ['atendimentos', casoId, periodo],
@@ -26,7 +28,7 @@ export default function AbaAtendimentos({ casoId, podeRegistrar }) {
       {podeRegistrar && (
         <Button
           component={RouterLink}
-          to={`/aluno/casos/${casoId}/atendimentos/novo`}
+          to={`${base}/casos/${casoId}/atendimentos/novo`}
           fullWidth
           variant="contained"
           sx={{ minHeight: 48, borderRadius: '10px', fontSize: 18 /* TAMANHO DA FONTE do botão REGISTRAR ATENDIMENTO */, mb: 2 }}
@@ -70,7 +72,7 @@ export default function AbaAtendimentos({ casoId, podeRegistrar }) {
           <Box sx={{ textAlign: 'right', mt: 1 }}>
             <Link
               component={RouterLink}
-              to={`/aluno/casos/${casoId}/atendimentos/${a.id}`}
+              to={`${base}/casos/${casoId}/atendimentos/${a.id}`}
               underline="none"
               sx={{ color: cores.vermelho, fontSize: 12 /* TAMANHO DA FONTE do link */ }}
             >
