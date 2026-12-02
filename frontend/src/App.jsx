@@ -13,7 +13,12 @@ import MeusCasos from './pages/aluno/MeusCasos'
 import DetalheCaso from './pages/aluno/DetalheCaso'
 import RegistrarAtendimento from './pages/aluno/RegistrarAtendimento'
 import VisualizarAtendimento from './pages/aluno/VisualizarAtendimento'
-import SecaoEmConstrucao from './pages/aluno/SecaoEmConstrucao'
+import AbaAtividades from './pages/aluno/AbaAtividades'
+import AbaOrientacoes from './pages/aluno/AbaOrientacoes'
+import AbaEventos from './pages/aluno/AbaEventos'
+import PaginaLista from './pages/aluno/PaginaLista'
+import VisualizarAtividade from './pages/aluno/VisualizarAtividade'
+import VisualizarOrientacao from './pages/aluno/VisualizarOrientacao'
 
 // Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
 function Raiz() {
@@ -43,10 +48,12 @@ export default function App() {
             <Route path="/aluno/casos" element={<MeusCasos />} />
             <Route path="/aluno/casos/:casoId/atendimentos/novo" element={<RegistrarAtendimento />} />
             <Route path="/aluno/casos/:casoId/atendimentos/:atendimentoId" element={<VisualizarAtendimento />} />
+            <Route path="/aluno/casos/:casoId/atividades/:atividadeId" element={<VisualizarAtividade />} />
+            <Route path="/aluno/casos/:casoId/orientacoes/:orientacaoId" element={<VisualizarOrientacao />} />
             <Route path="/aluno/casos/:casoId/:aba?" element={<DetalheCaso />} />
-            <Route path="/aluno/atividades" element={<SecaoEmConstrucao titulo="Atividades" />} />
-            <Route path="/aluno/orientacoes" element={<SecaoEmConstrucao titulo="Orientações" />} />
-            <Route path="/aluno/eventos" element={<SecaoEmConstrucao titulo="Eventos" />} />
+            <Route path="/aluno/atividades" element={<PaginaLista><AbaAtividades titulo="Minhas atividades" /></PaginaLista>} />
+            <Route path="/aluno/orientacoes" element={<PaginaLista><AbaOrientacoes titulo="Orientações dos professores" /></PaginaLista>} />
+            <Route path="/aluno/eventos" element={<PaginaLista><AbaEventos titulo="Todos os eventos" /></PaginaLista>} />
           </Route>
         </Route>
 

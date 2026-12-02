@@ -1,3 +1,16 @@
-Ativar venv --> venv\Scripts\Activate.ps1
-Ativar front --> npm run dev
+Ativar backend: 
+>> cd backend
+>> venv\Scripts\Activate.ps1
+>> flask -app run run
+
+Ativar frontend 
+>> npm run lint
+>> npm run build
+>> npm run dev
+
 Ativar container --> docker compose up -d
+
+Pedro Aluno (o aluno principal do seed):
+Matrícula: 20260001
+Senha: Senha@123
+Perfil na tela de login: Aluno

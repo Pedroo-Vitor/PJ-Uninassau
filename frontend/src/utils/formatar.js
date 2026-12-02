@@ -17,3 +17,8 @@ export function hojeLocal() {
   const dois = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`
 }
+
+// 'AAAA-MM-DDTHH:MM:SS' -> 'HH:MM'
+export function horaBr(iso) {
+  return iso ? iso.slice(11, 16) : ''
+}

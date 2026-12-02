@@ -8,7 +8,9 @@ import { cores } from '../../theme'
 import { mascararMatricula } from '../../utils/formatar'
 import TituloSecao from '../../components/TituloSecao'
 import CartaoCaso from '../../components/CartaoCaso'
-import AvisoEmConstrucao from '../../components/AvisoEmConstrucao'
+import AbaAtividades from './AbaAtividades'
+import AbaOrientacoes from './AbaOrientacoes'
+import AbaEventos from './AbaEventos'
 
 const ATALHOS = [
   { rotulo: 'Casos', para: '/aluno/casos' },
@@ -77,13 +79,15 @@ export default function HomeAluno() {
       )}
       {caso && <CartaoCaso caso={caso} mostrarAutor />}
 
-      {/* As demais seções dependem das etapas de Atividades, Orientações e Eventos (Dia 3). */}
-      <TituloSecao sx={{ mt: 3 }}>Próximas atividades</TituloSecao>
-      <AvisoEmConstrucao titulo="Atividades" />
-      <TituloSecao sx={{ mt: 3 }}>Orientações do professor(a)</TituloSecao>
-      <AvisoEmConstrucao titulo="Orientações" />
-      <TituloSecao sx={{ mt: 3 }} cor={cores.vermelho}>Próximos eventos</TituloSecao>
-      <AvisoEmConstrucao titulo="Eventos" />
+      <Box sx={{ mt: 3 }}>
+        <AbaAtividades titulo="Próximas atividades" fixa="no_prazo" limite={2} />
+      </Box>
+      <Box sx={{ mt: 3 }}>
+        <AbaOrientacoes titulo="Orientações do professor(a)" fixa="atuais" limite={2} />
+      </Box>
+      <Box sx={{ mt: 3 }}>
+        <AbaEventos titulo="Próximos eventos" corTitulo={cores.vermelho} fixa="proximos" limite={3} />
+      </Box>
     </>
   )
 }

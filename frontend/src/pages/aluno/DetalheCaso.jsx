@@ -8,6 +8,9 @@ import VoltarLink from '../../components/VoltarLink'
 import AvisoEmConstrucao from '../../components/AvisoEmConstrucao'
 import VisaoGeral from './VisaoGeral'
 import AbaAtendimentos from './AbaAtendimentos'
+import AbaAtividades from './AbaAtividades'
+import AbaOrientacoes from './AbaOrientacoes'
+import AbaEventos from './AbaEventos'
 
 const ABAS = [
   { id: 'visao-geral', rotulo: 'Visão Geral' },
@@ -67,9 +70,14 @@ export default function DetalheCaso() {
       {caso && aba === 'atendimentos' && (
         <AbaAtendimentos casoId={casoId} podeRegistrar={caso.situacao !== 'encerrado'} />
       )}
-      {caso && !['visao-geral', 'atendimentos'].includes(aba) && (
-        <AvisoEmConstrucao titulo={ABAS.find((a) => a.id === aba).rotulo} />
+      {caso && aba === 'eventos' && (
+        <AbaEventos casoId={casoId} titulo="Próximos eventos" corTitulo={cores.vermelho} fixa="proximos" />
       )}
+      {caso && aba === 'atividades' && <AbaAtividades casoId={casoId} titulo="Atividades" />}
+      {caso && aba === 'orientacoes' && (
+        <AbaOrientacoes casoId={casoId} titulo="Orientações do professor(a)" comTotal />
+      )}
+      {caso && aba === 'documentos' && <AvisoEmConstrucao titulo="Documentos" />}
     </>
   )
 }
