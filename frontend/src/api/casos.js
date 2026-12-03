@@ -8,3 +8,9 @@ export const obterAtendimento = (casoId, atendimentoId) =>
   api.get(`/casos/${casoId}/atendimentos/${atendimentoId}`).then((r) => r.data.atendimento)
 export const registrarAtendimento = (casoId, dados) =>
   api.post(`/casos/${casoId}/atendimentos`, dados).then((r) => r.data.atendimento)
+
+// Professor e gestão
+export const alterarSituacao = (casoId, dados) =>
+  api.patch(`/casos/${casoId}/situacao`, dados).then((r) => r.data.caso)
+export const obterPainel = () => api.get('/painel').then((r) => r.data)
+export const listarAlunosVinculados = () => api.get('/alunos/vinculados').then((r) => r.data)

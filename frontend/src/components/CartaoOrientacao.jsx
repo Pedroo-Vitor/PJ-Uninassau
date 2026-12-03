@@ -3,8 +3,10 @@ import { Box, Link, Typography } from '@mui/material'
 import { cores } from '../theme'
 import { dataBr, horaBr } from '../utils/formatar'
 import { limitarLinhas } from '../utils/estilos'
+import { usePortal } from '../auth/usePortal'
 
 export default function CartaoOrientacao({ orientacao: o }) {
+  const { base } = usePortal()
   return (
     <Box sx={{ border: `1px solid ${cores.cinzaBorda}`, bgcolor: cores.branco, p: 1.5, mb: 2 }}>
       <Typography sx={{ fontSize: 17, fontWeight: 700, color: '#000', mb: 0.75 }}>
@@ -20,7 +22,7 @@ export default function CartaoOrientacao({ orientacao: o }) {
       <Box sx={{ textAlign: 'right', mt: 1 }}>
         <Link
           component={RouterLink}
-          to={`/aluno/casos/${o.caso_id}/orientacoes/${o.id}`}
+          to={`${base}/casos/${o.caso_id}/orientacoes/${o.id}`}
           underline="none"
           sx={{ color: cores.vermelho, fontSize: 12 }}
         >

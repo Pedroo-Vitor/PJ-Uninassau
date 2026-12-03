@@ -12,6 +12,7 @@ import AbaAtividades from './AbaAtividades'
 import AbaOrientacoes from './AbaOrientacoes'
 import AbaEventos from './AbaEventos'
 import AbaDocumentos from './AbaDocumentos'
+import BotaoSituacao from '../professor/BotaoSituacao'
 
 const ABAS_ALUNO = [
   { id: 'visao-geral', rotulo: 'Visão Geral' },
@@ -26,12 +27,13 @@ const ABAS_ASSISTIDO = ABAS_ALUNO.filter((a) => !['atividades', 'orientacoes'].i
 
 export default function DetalheCaso() {
   const { casoId, aba = 'visao-geral' } = useParams()
-  const { base, eAssistido } = usePortal()
-  const abas = eAssistido ? ABAS_ASSISTIDO : ABAS_ALUNO
+  const { base, eAssistido, eProfessor } = usePortal()
+  const abas = eAssistido ? ABAS_ASSISTIDO : ABAS_ALUNO // o professor vê as mesmas abas do aluno
   const { data: caso, isPending, error } = useQuery({
     queryKey: ['caso', casoId],
     queryFn: () => obterCaso(casoId),
   })
+  const aberto = caso?.situacao !== 'encerrado'
 
   if (!abas.some((a) => a.id === aba)) {
     return <Navigate to={`${base}/casos/${casoId}`} replace />
@@ -72,18 +74,29 @@ export default function DetalheCaso() {
       {isPending && <CircularProgress size={24} />}
       {error && <Alert severity="error">{mensagemDeErro(error, 'Caso não encontrado.')}</Alert>}
       {caso && aba === 'visao-geral' && <VisaoGeral caso={caso} />}
+      {caso && aba === 'visao-geral' && eProfessor && (
+        <BotaoSituacao caso={caso} para={`${base}/casos/${casoId}/situacao`} />
+      )}
       {caso && aba === 'atendimentos' && (
-        <AbaAtendimentos casoId={casoId} podeRegistrar={!eAssistido && caso.situacao !== 'encerrado'} />
+        <AbaAtendimentos casoId={casoId} podeRegistrar={!eAssistido && aberto} />
       )}
       {caso && aba === 'eventos' && (
         <AbaEventos casoId={casoId} titulo="Próximos eventos" corTitulo={cores.vermelho} fixa="proximos" />
       )}
-      {caso && aba === 'atividades' && <AbaAtividades casoId={casoId} titulo="Atividades" />}
+      {caso && aba === 'atividades' && (
+        <AbaAtividades casoId={casoId} titulo="Atividades" podeCriar={eProfessor && aberto} />
+      )}
       {caso && aba === 'orientacoes' && (
-        <AbaOrientacoes casoId={casoId} titulo="Orientações do professor(a)" comTotal />
+        <AbaOrientacoes
+          casoId={casoId}
+          titulo="Orientações do professor(a)"
+          comTotal
+          podeRegistrar={eProfessor && aberto}
+        />
       )}
       {caso && aba === 'documentos' && (
-        <AbaDocumentos casoId={casoId} podeAnexar={caso.situacao !== 'encerrado'} />
+        // O professor só consulta (o backend aceita anexo de aluno e assistido).
+        <AbaDocumentos casoId={casoId} podeAnexar={!eProfessor && aberto} />
       )}
     </>
   )

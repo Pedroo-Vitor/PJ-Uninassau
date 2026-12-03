@@ -2,6 +2,7 @@ import { Link as RouterLink } from 'react-router-dom'
 import { Box, Link, Typography } from '@mui/material'
 import { cores } from '../theme'
 import { dataBr } from '../utils/formatar'
+import { usePortal } from '../auth/usePortal'
 
 // Destaque para o que está perto: hoje, amanhã ou nos próximos 7 dias.
 function rotuloProximidade(evento) {
@@ -14,6 +15,7 @@ function rotuloProximidade(evento) {
 
 export default function CartaoEvento({ evento: e }) {
   const proximidade = rotuloProximidade(e)
+  const { base } = usePortal()
   return (
     <Box
       sx={{
@@ -47,7 +49,7 @@ export default function CartaoEvento({ evento: e }) {
         <Box sx={{ textAlign: 'right', mt: 1 }}>
           <Link
             component={RouterLink}
-            to={`/aluno/casos/${e.caso_id}/atividades/${e.atividade_id}`}
+            to={`${base}/casos/${e.caso_id}/atividades/${e.atividade_id}`}
             underline="none"
             sx={{ color: cores.vermelho, fontSize: 12 }}
           >

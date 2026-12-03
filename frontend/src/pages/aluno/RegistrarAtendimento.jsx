@@ -12,6 +12,7 @@ import { errosDeCampo, mensagemDeErro } from '../../utils/erros'
 import { MODALIDADES } from '../../utils/situacao'
 import VoltarLink from '../../components/VoltarLink'
 import CartaoInfo from '../../components/CartaoInfo'
+import { usePortal } from '../../auth/usePortal'
 
 // Rótulo + campo, como no design.
 function Campo({ rotulo, erro, children }) {
@@ -33,7 +34,8 @@ export default function RegistrarAtendimento() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user } = useAuth()
-  const voltar = `/aluno/casos/${casoId}/atendimentos`
+  const { base } = usePortal()
+  const voltar = `${base}/casos/${casoId}/atendimentos`
 
   const { data: caso, isPending } = useQuery({ queryKey: ['caso', casoId], queryFn: () => obterCaso(casoId) })
   const [form, setForm] = useState(() => ({

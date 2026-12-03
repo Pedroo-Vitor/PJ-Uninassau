@@ -21,7 +21,7 @@ function Linha({ rotulo, children }) {
 
 // Cartão de caso (Home e Meus casos). mostrarAutor: linha "Autor(a)" (só na Home).
 export default function CartaoCaso({ caso, mostrarAutor = false }) {
-  const { base } = usePortal()
+  const { base, eProfessor } = usePortal()
   const estilo = SITUACOES[caso.situacao] ?? SITUACOES.pendente
   const alunos = caso.alunos.map((a) => a.nome).join(' & ')
   return (
@@ -49,7 +49,9 @@ export default function CartaoCaso({ caso, mostrarAutor = false }) {
         Área: {caso.area ?? '—'}
       </Typography>
       {mostrarAutor && <Linha rotulo="Autor(a)">{caso.assistido?.nome}</Linha>}
-      <Linha rotulo={caso.alunos.length > 1 ? 'Estagiários' : 'Estagiário'}>{alunos || '—'}</Linha>
+      <Linha rotulo={eProfessor ? 'Aluno responsável' : caso.alunos.length > 1 ? 'Estagiários' : 'Estagiário'}>
+      {alunos || '—'}
+      </Linha>
       <Linha rotulo="Orientador">{caso.professor?.nome ?? 'A definir'}</Linha>
       <Linha rotulo="Abertura">{dataBr(caso.data_abertura)}</Linha>
       <Button

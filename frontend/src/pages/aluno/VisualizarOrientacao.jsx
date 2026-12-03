@@ -11,6 +11,7 @@ import { dataBr, horaBr } from '../../utils/formatar'
 import { mensagemDeErro } from '../../utils/erros'
 import VoltarLink from '../../components/VoltarLink'
 import CartaoInfo from '../../components/CartaoInfo'
+import { usePortal } from '../../auth/usePortal'
 
 export default function VisualizarOrientacao() {
   const { casoId, orientacaoId } = useParams()
@@ -18,10 +19,11 @@ export default function VisualizarOrientacao() {
     queryKey: ['orientacao', casoId, orientacaoId],
     queryFn: () => obterOrientacao(casoId, orientacaoId),
   })
+  const { base } = usePortal()
 
   return (
     <>
-      <VoltarLink para={`/aluno/casos/${casoId}/orientacoes`}>Voltar</VoltarLink>
+      <VoltarLink para={`${base}/casos/${casoId}/orientacoes`}>Voltar</VoltarLink>
       {isPending && <CircularProgress size={24} />}
       {error && <Alert severity="error">{mensagemDeErro(error, 'Orientação não encontrada.')}</Alert>}
       {o && (

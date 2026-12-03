@@ -11,7 +11,7 @@ import CartaoCaso from '../../components/CartaoCaso'
 import { usePortal } from '../../auth/usePortal'
 
 export default function MeusCasos() {
-  const { base, eAssistido } = usePortal()
+  const { base, eAssistido, eProfessor } = usePortal()
   const [situacao, setSituacao] = useState(undefined) // undefined = todos
   const { data, isPending, error } = useQuery({
     queryKey: ['casos', { situacao }],
@@ -29,10 +29,14 @@ export default function MeusCasos() {
   return (
     <>
       <VoltarLink para={base}>Voltar para a tela inicial</VoltarLink>
-      <TituloSecao sx={{ mb: 0 }}>Meus casos</TituloSecao>
-      <Typography sx={{ color: cores.cinzaTexto, fontSize: 14, mb: 1.5 }}>
-        {eAssistido ? 'Casos vinculados ao seu CPF.' : 'Casos vinculados à sua matrícula.'}
-      </Typography>
+    <TituloSecao sx={{ mb: 0 }}>{eProfessor ? 'Casos supervisionados' : 'Meus casos'}</TituloSecao>
+    <Typography sx={{ color: cores.cinzaTexto, fontSize: 14, mb: 1.5 }}>
+      {eAssistido
+        ? 'Casos vinculados ao seu CPF.'
+        : eProfessor
+          ? 'Casos sob a sua orientação.'
+          : 'Casos vinculados à sua matrícula.'}
+    </Typography>
       <FiltroChips opcoes={opcoes} valor={situacao} onChange={setSituacao} />
       <div style={{ height: 16 }} />
       {isPending && <CircularProgress size={24} />}
@@ -40,7 +44,7 @@ export default function MeusCasos() {
       {data?.itens.length === 0 && (
         <Typography sx={{ color: cores.cinzaTexto, fontSize: 13 }}>Nenhum caso encontrado.</Typography>
       )}
-      {data?.itens.map((caso) => <CartaoCaso key={caso.id} caso={caso} />)}
+      {data?.itens.map((caso) => <CartaoCaso key={caso.id} caso={caso} mostrarAutor={eProfessor} />)}
     </>
   )
 }

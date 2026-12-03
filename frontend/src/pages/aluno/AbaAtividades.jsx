@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, CircularProgress, Typography } from '@mui/material'
+import { Alert, Button, CircularProgress, Typography } from '@mui/material'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { listarAtividades } from '../../api/acompanhamento'
 import { cores } from '../../theme'
@@ -7,8 +7,12 @@ import { mensagemDeErro } from '../../utils/erros'
 import TituloSecao from '../../components/TituloSecao'
 import FiltroChips from '../../components/FiltroChips'
 import CartaoAtividade from '../../components/CartaoAtividade'
+import { Link as RouterLink } from 'react-router-dom' 
+import { usePortal } from '../../auth/usePortal'
 
-export default function AbaAtividades({ casoId, titulo, fixa, limite }) {
+// podeCriar: botão "Criar atividade +" (professor, caso não encerrado).
+export default function AbaAtividades({ casoId, titulo, fixa, limite, podeCriar = false }) {
+  const { base, eProfessor } = usePortal()
   const [escolhido, setEscolhido] = useState(undefined) // undefined = todas
   const filtro = fixa ?? escolhido
   const { data, isPending, error } = useQuery({
@@ -24,8 +28,23 @@ export default function AbaAtividades({ casoId, titulo, fixa, limite }) {
     { valor: 'fora_do_prazo', rotulo: `Fora do prazo (${c.fora_do_prazo ?? 0})` },
   ]
 
+  if (eProfessor) {
+    opcoes.push({ valor: 'para_corrigir', rotulo: `Para corrigir (${c.para_corrigir ?? 0})` })
+  }
+
   return (
     <>
+        {podeCriar && (
+      <Button
+        component={RouterLink}
+        to={`${base}/casos/${casoId}/atividades/nova`}
+        fullWidth
+        variant="contained"
+        sx={{ minHeight: 48, borderRadius: '10px', fontSize: 18 /* TAMANHO DA FONTE do botão CRIAR ATIVIDADE */, mb: 2 }}
+      >
+        Criar atividade +
+      </Button>
+    )}
       {titulo && <TituloSecao>{titulo}</TituloSecao>}
       {fixa === undefined && (
         <>

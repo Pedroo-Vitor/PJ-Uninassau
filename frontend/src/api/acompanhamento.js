@@ -19,3 +19,11 @@ export const obterOrientacao = (casoId, id) =>
 
 export const listarPrazos = (casoId, params) =>
   api.get(rota(casoId, 'prazos'), { params }).then((r) => r.data)
+
+// Professor
+export const criarAtividade = (casoId, dados) =>
+  api.post(`/casos/${casoId}/atividades`, dados).then((r) => r.data.atividade)
+export const validarAtividade = (casoId, id, dados) =>
+  api.post(`/casos/${casoId}/atividades/${id}/validar`, dados).then((r) => r.data.atividade)
+export const registrarOrientacao = (casoId, dados) =>
+  api.post(`/casos/${casoId}/orientacoes`, dados).then((r) => r.data.orientacao)

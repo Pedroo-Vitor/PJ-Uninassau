@@ -20,6 +20,12 @@ import PaginaLista from './pages/aluno/PaginaLista'
 import VisualizarAtividade from './pages/aluno/VisualizarAtividade'
 import VisualizarOrientacao from './pages/aluno/VisualizarOrientacao'
 import HomeAssistido from './pages/assistido/HomeAssistido'
+import HomeProfessor from './pages/professor/HomeProfessor'
+import AlunosVinculados from './pages/professor/AlunosVinculados'
+import AlterarSituacao from './pages/professor/AlterarSituacao'
+import CriarAtividade from './pages/professor/CriarAtividade'
+import AvaliarAtividade from './pages/professor/AvaliarAtividade'
+import RegistrarOrientacao from './pages/professor/RegistrarOrientacao'
 
 // Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
 function Raiz() {
@@ -64,7 +70,21 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute roles={['professor']} />}>
-          <Route path="/professor" element={<Home titulo="Professor" />} />
+          <Route element={<LayoutPortal />}>
+            <Route path="/professor" element={<HomeProfessor />} />
+            <Route path="/professor/casos" element={<MeusCasos />} />
+            <Route path="/professor/casos/:casoId/situacao" element={<AlterarSituacao />} />
+            <Route path="/professor/casos/:casoId/atendimentos/novo" element={<RegistrarAtendimento />} />
+            <Route path="/professor/casos/:casoId/atendimentos/:atendimentoId" element={<VisualizarAtendimento />} />
+            <Route path="/professor/casos/:casoId/atividades/nova" element={<CriarAtividade />} />
+            <Route path="/professor/casos/:casoId/atividades/:atividadeId" element={<AvaliarAtividade />} />
+            <Route path="/professor/casos/:casoId/orientacoes/nova" element={<RegistrarOrientacao />} />
+            <Route path="/professor/casos/:casoId/orientacoes/:orientacaoId" element={<VisualizarOrientacao />} />
+            <Route path="/professor/casos/:casoId/:aba?" element={<DetalheCaso />} />
+            <Route path="/professor/atividades" element={<PaginaLista><AbaAtividades titulo="Atividades dos alunos" /></PaginaLista>} />
+            <Route path="/professor/eventos" element={<PaginaLista><AbaEventos titulo="Todos os eventos" /></PaginaLista>} />
+            <Route path="/professor/alunos" element={<PaginaLista><AlunosVinculados /></PaginaLista>} />
+          </Route>
         </Route>
         <Route element={<ProtectedRoute roles={['gestao']} />}>
           <Route path="/gestao" element={<Home titulo="Gestão" />} />

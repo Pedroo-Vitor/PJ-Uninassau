@@ -3,5 +3,9 @@ import { homeDoPerfil } from './perfis'
 
 export function usePortal() {
   const { user } = useAuth()
-  return { base: homeDoPerfil(user.perfil), eAssistido: user.perfil === 'assistido' }
+  return {
+    base: homeDoPerfil(user.perfil),
+    eAssistido: user.perfil === 'assistido',
+    eProfessor: user.perfil === 'professor',
+  }
 }
