@@ -10,7 +10,9 @@ from . import historico
 from .erros import Conflito, DadosInvalidos, NaoEncontrado
 from .visibilidade import filtro_casos_visiveis, obter_caso_visivel
 
-FILTROS = ("no_prazo", "entregue", "fora_do_prazo")
+FILTROS = ("no_prazo", "entregue", "fora_do_prazo")  # os três juntos cobrem todos os status
+# Filtro extra do professor: entregues esperando avaliação. Fica fora da soma de "todos".
+FILTRO_PARA_CORRIGIR = "para_corrigir"
 STATUS_ABERTOS = ("pendente", "revisao")  # ainda dependem do aluno
 LIMITE_DESFAZER_ENTREGA = timedelta(hours=24)
 
@@ -28,6 +30,8 @@ def situacao_prazo(atividade, hoje=None) -> str:
 
 def _clausula_filtro(nome: str, hoje: date):
     abertas = Atividade.status.in_(STATUS_ABERTOS)
+    if nome == FILTRO_PARA_CORRIGIR:
+        return Atividade.status == "entregue"
     if nome == "entregue":
         return Atividade.status.in_(("entregue", "validada"))
     if nome == "fora_do_prazo":
@@ -71,8 +75,9 @@ def obter_atividade(usuario, caso_id, atividade_id) -> Atividade:
 def listar_atividades(usuario, caso_id=None, filtro=None, pagina=1, por_pagina=20):
     """Devolve (paginação, contagens). As contagens ignoram o filtro escolhido,
     para os botões "Todas (3) / No prazo (1)..." continuarem fixos."""
-    if filtro and filtro not in FILTROS:
-        raise DadosInvalidos(f"Filtro inválido. Use um destes: {', '.join(FILTROS)}.")
+    validos = (*FILTROS, FILTRO_PARA_CORRIGIR)
+    if filtro and filtro not in validos:
+        raise DadosInvalidos(f"Filtro inválido. Use um destes: {', '.join(validos)}.")
     if caso_id is not None:
         obter_caso_visivel(usuario, caso_id)
 
@@ -88,9 +93,9 @@ def listar_atividades(usuario, caso_id=None, filtro=None, pagina=1, por_pagina=2
             .join(Caso, Atividade.caso_id == Caso.id)
             .where(*base, _clausula_filtro(nome, hoje))
         )
-        for nome in FILTROS
+        for nome in validos
     }
-    contagens["todos"] = sum(contagens.values())  # os três filtros cobrem todos os status
+    contagens["todos"] = sum(contagens[nome] for nome in FILTROS)  # os três filtros cobrem todos os status
 
     consulta = (
         db.select(Atividade).join(Caso, Atividade.caso_id == Caso.id).where(*base)
@@ -221,6 +226,7 @@ def validar_atividade(usuario, caso_id, atividade_id, dados) -> Atividade:
                 titulo=f"Revisar: {atividade.titulo}"[:150],
                 texto=dados["comentario"],
                 criado_em=agora,
+                destinatarios=[atividade.aluno],  # só quem fez a atividade
             )
         )
         historico.registrar(

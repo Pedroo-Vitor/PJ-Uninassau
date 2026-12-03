@@ -12,6 +12,8 @@ from .atividades import bp as atividades_bp
 from .orientacoes import bp as orientacoes_bp
 from .prazos import bp as prazos_bp
 from .documentos import bp as documentos_bp
+from .atendimentos import bp as atendimentos_bp
+from .painel import bp as painel_bp
 
 
 def _tratar_erro_negocio(erro):
@@ -42,4 +44,6 @@ def register_blueprints(app):
     app.register_blueprint(orientacoes_bp, url_prefix="/api")
     app.register_blueprint(prazos_bp, url_prefix="/api")
     app.register_blueprint(documentos_bp, url_prefix="/api")
+    app.register_blueprint(atendimentos_bp, url_prefix="/api")
+    app.register_blueprint(painel_bp, url_prefix="/api")
     # depois: dashboard

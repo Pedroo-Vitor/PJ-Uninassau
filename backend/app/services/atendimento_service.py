@@ -4,6 +4,7 @@ from sqlalchemy.orm import joinedload
 
 from ..extensions import db
 from ..models.caso import Atendimento
+from ..models.usuario import PERFIL_ALUNO, Assistido
 from . import historico
 from .erros import Conflito, DadosInvalidos, NaoEncontrado
 from .visibilidade import obter_caso_visivel
@@ -46,7 +47,8 @@ def obter_atendimento(usuario, caso_id, atendimento_id) -> Atendimento:
 
 
 def registrar_atendimento(usuario, caso_id, dados) -> Atendimento:
-    """Aluno vinculado registra um atendimento (RF-08). A visibilidade já garante o vínculo."""
+    """Aluno vinculado ou professor do caso registra um atendimento (RF-08).
+    A visibilidade já garante o vínculo de cada um."""
     caso = obter_caso_visivel(usuario, caso_id)
     if caso.situacao == "encerrado":
         raise Conflito("Caso encerrado: não é possível registrar novos atendimentos.")
@@ -54,15 +56,9 @@ def registrar_atendimento(usuario, caso_id, dados) -> Atendimento:
     atendimento = Atendimento(
         caso_id=caso.id,
         assistido_id=caso.assistido_id,
-        aluno_id=usuario.aluno.id,
+        aluno_id=usuario.aluno.id if usuario.perfil == PERFIL_ALUNO else None,
         registrado_por_id=usuario.id,
-        assunto=dados["assunto"],
-        descricao=dados["descricao"],
-        participantes=dados.get("participantes") or None,
-        data_hora=datetime.combine(dados["data"], dados["hora_inicio"]),
-        hora_termino=dados["hora_termino"],
-        modalidade=dados["modalidade"],
-        local=dados["local"],
+        **_campos(dados),
     )
     db.session.add(atendimento)
     db.session.flush()
@@ -73,3 +69,56 @@ def registrar_atendimento(usuario, caso_id, dados) -> Atendimento:
     )
     db.session.commit()
     return atendimento
+
+
+def _campos(dados) -> dict:
+    return {
+        "assunto": dados["assunto"],
+        "descricao": dados["descricao"],
+        "participantes": dados.get("participantes") or None,
+        "data_hora": datetime.combine(dados["data"], dados["hora_inicio"]),
+        "hora_termino": dados["hora_termino"],
+        "modalidade": dados["modalidade"],
+        "local": dados["local"],
+    }
+
+
+# --- Gestão: atendimento inicial (antes de existir o caso) ----------------------------
+
+def registrar_atendimento_inicial(usuario, dados) -> Atendimento:
+    """Assistido RN-02: a gestão registra o atendimento inicial; o caso é aberto depois."""
+    assistido = db.session.get(Assistido, dados["assistido_id"])
+    if assistido is None:
+        raise NaoEncontrado("Assistido não encontrado.")
+    if not assistido.usuario.ativo:
+        raise DadosInvalidos("Este assistido está com o cadastro desativado.")
+
+    atendimento = Atendimento(
+        assistido_id=assistido.id, registrado_por_id=usuario.id, **_campos(dados)
+    )
+    db.session.add(atendimento)
+    db.session.flush()
+    # Sem caso ainda: o histórico fica com caso_id nulo e cita o atendimento.
+    historico.registrar(
+        None, usuario.id, "atendimento_inicial",
+        f"Atendimento inicial #{atendimento.id} de {assistido.usuario.nome}: {dados['assunto']}",
+    )
+    db.session.commit()
+    return atendimento
+
+
+def listar_atendimentos_gestao(assistido_id=None, sem_caso=None, pagina=1, por_pagina=20):
+    consulta = db.select(Atendimento)
+    if assistido_id is not None:
+        consulta = consulta.where(Atendimento.assistido_id == assistido_id)
+    if sem_caso is True:
+        consulta = consulta.where(Atendimento.caso_id.is_(None))
+    elif sem_caso is False:
+        consulta = consulta.where(Atendimento.caso_id.is_not(None))
+    consulta = consulta.options(
+        joinedload(Atendimento.registrado_por),
+        joinedload(Atendimento.assistido).joinedload(Assistido.usuario),
+    ).order_by(Atendimento.data_hora.desc(), Atendimento.id.desc())
+    return db.paginate(
+        consulta, page=pagina, per_page=por_pagina, max_per_page=100, error_out=False
+    )

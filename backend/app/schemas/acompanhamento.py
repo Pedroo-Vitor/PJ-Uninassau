@@ -75,6 +75,11 @@ class OrientacaoCriarSchema(BaseSchema):
         required=True, error_messages=OBRIGATORIO,
         validate=validate.Length(min=5, max=5000, error="A orientação deve ter de 5 a 5000 caracteres."),
     )
+    # Vazio ou ausente = todos os alunos do caso.
+    aluno_ids = fields.List(
+        fields.Integer(), load_default=None, allow_none=True,
+        error_messages={"invalid": "Envie uma lista de ids de alunos."},
+    )
 
 
 # --- Saída --------------------------------------------------------------------
@@ -123,7 +128,9 @@ def orientacao_para_dict(o) -> dict:
         "texto": o.texto,
         "criado_em": _iso(o.criado_em),
         "professor": _pessoa(o.professor),
-        "destinatarios": [_pessoa(aluno) for aluno in o.caso.alunos],
+        # Sem destinatário gravado = todos os alunos do caso.
+        "destinatarios": [_pessoa(aluno) for aluno in (o.destinatarios or o.caso.alunos)],
+        "para_todos": not o.destinatarios,
         "caso": _ref_caso(o.caso),
     }
 
