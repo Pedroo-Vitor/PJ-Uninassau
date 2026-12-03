@@ -1,3 +1,4 @@
+from datetime import date
 from flask import request
 
 from ..services.erros import DadosInvalidos
@@ -21,6 +22,27 @@ def filtro_bool(nome: str) -> bool | None:
         return False
     raise DadosInvalidos(f"O parâmetro '{nome}' deve ser true ou false.")
 
+def filtro_data(nome: str) -> date | None:
+    """Lê ?nome=AAAA-MM-DD. Ausente ou vazio devolve None (sem filtro)."""
+    bruto = (request.args.get(nome) or "").strip()
+    if not bruto:
+        return None
+    try:
+        return date.fromisoformat(bruto)
+    except ValueError:
+        raise DadosInvalidos(
+            "Dados inválidos.", {nome: ["Data inválida. Use AAAA-MM-DD."]}
+        ) from None
+
+
+def filtro_periodo() -> tuple[date | None, date | None]:
+    """?de=...&ate=... já validados (a data inicial não pode passar da final)."""
+    de, ate = filtro_data("de"), filtro_data("ate")
+    if de and ate and de > ate:
+        raise DadosInvalidos(
+            "Dados inválidos.", {"de": ["A data inicial não pode ser depois da data final."]}
+        )
+    return de, ate
 
 def paginacao() -> tuple[int, int]:
     """?pagina=1&por_pagina=20 (máximo 100)."""
