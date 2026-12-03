@@ -14,10 +14,46 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      # 127.0.0.1 (TCP): só responde depois que o MySQL termina a inicialização.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
       interval: 10s
       timeout: 5s
       retries: 10
 
+  backend:
+    build: ./backend
+    container_name: sgpj-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://sgpj:sgpj@mysql:3306/sgpj
+      # Defina JWT_SECRET_KEY no arquivo .env da raiz (não versionado).
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-somente-para-desenvolvimento-troque-esta-chave}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      SEED_PASSWORD: ${SEED_PASSWORD:-Senha@123}
+    # Aplica as migrações, roda o seed (idempotente) e sobe a API.
+    command: >
+      sh -c "flask --app run db upgrade &&
+             python seed.py &&
+             flask --app run run --host 0.0.0.0 --port 5000"
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: sgpj-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_PROXY_TARGET: http://backend:5000
+    ports:
+      - "5173:5173"
+
 volumes:
   mysql_data:
+  uploads:
