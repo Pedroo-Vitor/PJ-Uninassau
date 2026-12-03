@@ -14,13 +14,27 @@ from .visibilidade import filtro_casos_visiveis, obter_caso_visivel
 ROTULO_SITUACAO = {"em_andamento": "Em andamento", "pendente": "Pendente", "encerrado": "Encerrado"}
 
 
-def listar_casos(usuario, situacao=None, q="", pagina=1, por_pagina=20):
+def listar_casos(
+    usuario, situacao=None, q="", assistido_id=None, aluno_id=None,
+    professor_id=None, de=None, ate=None, pagina=1, por_pagina=20,
+):
     """Devolve (paginação, contagens). As contagens ignoram o filtro de situação,
-    para os chips "Todos (3) / Em andamento (1)..." continuarem fixos."""
+    para os chips "Todos (3) / Em andamento (1)..." continuarem fixos, mas
+    respeitam os demais filtros (busca, pessoas e período de abertura)."""
     if situacao and situacao not in SITUACOES_CASO:
         raise DadosInvalidos(f"Situação inválida. Use uma destas: {', '.join(SITUACOES_CASO)}.")
 
     filtros = [filtro_casos_visiveis(usuario)]
+    if assistido_id is not None:
+        filtros.append(Caso.assistido_id == assistido_id)
+    if aluno_id is not None:
+        filtros.append(Caso.alunos.any(Aluno.id == aluno_id))
+    if professor_id is not None:
+        filtros.append(Caso.professor_id == professor_id)
+    if de is not None:
+        filtros.append(Caso.data_abertura >= de)
+    if ate is not None:
+        filtros.append(Caso.data_abertura <= ate)
     if q:
         filtros.append(
             or_(

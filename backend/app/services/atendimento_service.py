@@ -1,9 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
+from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from ..extensions import db
-from ..models.caso import Atendimento
+from ..models.caso import SITUACOES_CASO, Atendimento, Caso
 from ..models.usuario import PERFIL_ALUNO, Assistido
 from . import historico
 from .erros import Conflito, DadosInvalidos, NaoEncontrado
@@ -107,18 +108,46 @@ def registrar_atendimento_inicial(usuario, dados) -> Atendimento:
     return atendimento
 
 
-def listar_atendimentos_gestao(assistido_id=None, sem_caso=None, pagina=1, por_pagina=20):
-    consulta = db.select(Atendimento)
+def listar_atendimentos_gestao(
+    assistido_id=None, sem_caso=None, aluno_id=None, caso_id=None, situacao=None,
+    de=None, ate=None, pagina=1, por_pagina=20,
+):
+    """Histórico geral da gestão. Devolve (paginação, resumo).
+
+    aluno_id = estudante que registrou; situacao = situação do caso do atendimento;
+    de/ate = data do atendimento (o dia 'ate' entra inteiro).
+    """
+    if situacao and situacao not in SITUACOES_CASO:
+        raise DadosInvalidos(f"Situação inválida. Use uma destas: {', '.join(SITUACOES_CASO)}.")
+
+    filtros = []
     if assistido_id is not None:
-        consulta = consulta.where(Atendimento.assistido_id == assistido_id)
+        filtros.append(Atendimento.assistido_id == assistido_id)
     if sem_caso is True:
-        consulta = consulta.where(Atendimento.caso_id.is_(None))
+        filtros.append(Atendimento.caso_id.is_(None))
     elif sem_caso is False:
-        consulta = consulta.where(Atendimento.caso_id.is_not(None))
-    consulta = consulta.options(
+        filtros.append(Atendimento.caso_id.is_not(None))
+    if aluno_id is not None:
+        filtros.append(Atendimento.aluno_id == aluno_id)
+    if caso_id is not None:
+        filtros.append(Atendimento.caso_id == caso_id)
+    if situacao:
+        filtros.append(Atendimento.caso.has(Caso.situacao == situacao))
+    if de is not None:
+        filtros.append(Atendimento.data_hora >= datetime.combine(de, time.min))
+    if ate is not None:
+        filtros.append(Atendimento.data_hora < datetime.combine(ate + timedelta(days=1), time.min))
+
+    alunos_atuando = db.session.scalar(
+        db.select(func.count(func.distinct(Atendimento.aluno_id))).where(*filtros)
+    )
+
+    consulta = db.select(Atendimento).where(*filtros).options(
         joinedload(Atendimento.registrado_por),
         joinedload(Atendimento.assistido).joinedload(Assistido.usuario),
+        joinedload(Atendimento.caso),
     ).order_by(Atendimento.data_hora.desc(), Atendimento.id.desc())
-    return db.paginate(
+    resultado = db.paginate(
         consulta, page=pagina, per_page=por_pagina, max_per_page=100, error_out=False
     )
+    return resultado, {"total": resultado.total, "alunos_atuando": alunos_atuando}

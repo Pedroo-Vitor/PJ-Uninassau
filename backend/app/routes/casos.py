@@ -15,7 +15,7 @@ from ..schemas.caso import (
 )
 from ..services import atendimento_service, caso_service
 from ..services.visibilidade import obter_caso_visivel
-from .utils import corpo_json, pagina_para_dict, paginacao
+from .utils import corpo_json, filtro_periodo, pagina_para_dict, paginacao
 
 bp = Blueprint("casos", __name__)
 
@@ -24,10 +24,16 @@ bp = Blueprint("casos", __name__)
 @login_required
 def listar():
     pagina, por_pagina = paginacao()
+    de, ate = filtro_periodo()
     resultado, contagens = caso_service.listar_casos(
         g.usuario_atual,
         situacao=request.args.get("situacao") or None,
         q=request.args.get("q", "").strip()[:100],
+        assistido_id=request.args.get("assistido_id", type=int),
+        aluno_id=request.args.get("aluno_id", type=int),
+        professor_id=request.args.get("professor_id", type=int),
+        de=de,
+        ate=ate,
         pagina=pagina,
         por_pagina=por_pagina,
     )

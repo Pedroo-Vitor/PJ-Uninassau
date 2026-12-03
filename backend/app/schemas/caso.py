@@ -83,6 +83,7 @@ def atendimento_com_assistido(a) -> dict:
     dados = atendimento_para_dict(a)
     dados["assistido"] = _pessoa(a.assistido)
     dados["caso_originado_id"] = a.caso_originado.id if a.caso_originado else None
+    dados["caso"] = {"id": a.caso.id, "titulo": a.caso.titulo} if a.caso else None
     return dados
 
 def atendimento_detalhe(a) -> dict:
