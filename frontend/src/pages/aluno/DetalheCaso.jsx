@@ -13,6 +13,7 @@ import AbaOrientacoes from './AbaOrientacoes'
 import AbaEventos from './AbaEventos'
 import AbaDocumentos from './AbaDocumentos'
 import BotaoSituacao from '../professor/BotaoSituacao'
+import ResumoCasoGestao from '../gestao/ResumoCasoGestao'
 
 const ABAS_ALUNO = [
   { id: 'visao-geral', rotulo: 'Visão Geral' },
@@ -22,13 +23,13 @@ const ABAS_ALUNO = [
   { id: 'atividades', rotulo: 'Atividades' },
   { id: 'orientacoes', rotulo: 'Orientações' },
 ]
-// A pessoa atendida não vê atividades nem orientações (são internas da equipe).
+// A pessoa atendida e a gestão não veem atividades nem orientações (são do aluno e do professor).
 const ABAS_ASSISTIDO = ABAS_ALUNO.filter((a) => !['atividades', 'orientacoes'].includes(a.id))
 
 export default function DetalheCaso() {
   const { casoId, aba = 'visao-geral' } = useParams()
-  const { base, eAssistido, eProfessor } = usePortal()
-  const abas = eAssistido ? ABAS_ASSISTIDO : ABAS_ALUNO // o professor vê as mesmas abas do aluno
+  const { base, eAssistido, eProfessor, eGestao } = usePortal()
+  const abas = eAssistido || eGestao ? ABAS_ASSISTIDO : ABAS_ALUNO // gestão: Visão geral, Eventos, Atendimentos, Documentos
   const { data: caso, isPending, error } = useQuery({
     queryKey: ['caso', casoId],
     queryFn: () => obterCaso(casoId),
@@ -41,7 +42,7 @@ export default function DetalheCaso() {
 
   return (
     <>
-      <VoltarLink para={`${base}/casos`}>Voltar para meus casos</VoltarLink>
+      <VoltarLink para={`${base}/casos`}>{eGestao ? 'Voltar para os casos' : 'Voltar para meus casos'}</VoltarLink>
 
       <Box sx={{ display: 'flex', gap: 0.75, overflowX: 'auto', mb: 3 }}>
         {abas.map((a) => {
@@ -77,8 +78,10 @@ export default function DetalheCaso() {
       {caso && aba === 'visao-geral' && eProfessor && (
         <BotaoSituacao caso={caso} para={`${base}/casos/${casoId}/situacao`} />
       )}
+      {caso && aba === 'visao-geral' && eGestao && <ResumoCasoGestao caso={caso} />}
       {caso && aba === 'atendimentos' && (
-        <AbaAtendimentos casoId={casoId} podeRegistrar={!eAssistido && aberto} />
+        // A gestão só registra o atendimento inicial (fora do caso).
+        <AbaAtendimentos casoId={casoId} podeRegistrar={!eAssistido && !eGestao && aberto} />
       )}
       {caso && aba === 'eventos' && (
         <AbaEventos casoId={casoId} titulo="Próximos eventos" corTitulo={cores.vermelho} fixa="proximos" />
@@ -95,8 +98,8 @@ export default function DetalheCaso() {
         />
       )}
       {caso && aba === 'documentos' && (
-        // O professor só consulta (o backend aceita anexo de aluno e assistido).
-        <AbaDocumentos casoId={casoId} podeAnexar={!eProfessor && aberto} />
+        // Professor e gestão só consultam (o backend aceita anexo de aluno e assistido).
+        <AbaDocumentos casoId={casoId} podeAnexar={!eProfessor && !eGestao && aberto} />
       )}
     </>
   )

@@ -11,6 +11,7 @@ import VoltarLink from '../../components/VoltarLink'
 import CartaoInfo from '../../components/CartaoInfo'
 import CampoForm from '../../components/CampoForm'
 import BotoesFormulario from '../../components/BotoesFormulario'
+import { usePortal } from '../../auth/usePortal'
 
 const LIMITE_JUSTIFICATIVA = 200 // igual ao backend (vai para o histórico)
 
@@ -52,7 +53,8 @@ export default function AlterarSituacao() {
   const { casoId } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const voltar = `/professor/casos/${casoId}`
+  const { base, eGestao } = usePortal() // tela usada pelo professor e pela gestão
+  const voltar = `${base}/casos/${casoId}`
   const { data: caso, isPending, error } = useQuery({ queryKey: ['caso', casoId], queryFn: () => obterCaso(casoId) })
 
   const [nova, setNova] = useState('')
@@ -63,6 +65,7 @@ export default function AlterarSituacao() {
       queryClient.setQueryData(['caso', casoId], atualizado)
       queryClient.invalidateQueries({ queryKey: ['casos'] })
       queryClient.invalidateQueries({ queryKey: ['painel'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       navigate(voltar)
     },
   })
@@ -74,10 +77,10 @@ export default function AlterarSituacao() {
       <VoltarLink para={voltar}>Voltar</VoltarLink>
       {isPending && <CircularProgress size={24} />}
       {error && <Alert severity="error">{mensagemDeErro(error, 'Caso não encontrado.')}</Alert>}
-      {caso && caso.situacao === 'encerrado' && (
+      {caso && caso.situacao === 'encerrado' && !eGestao && (
         <Alert severity="info">Caso encerrado. Só a gestão do NPJ pode reabri-lo.</Alert>
       )}
-      {caso && caso.situacao !== 'encerrado' && (
+      {caso && (caso.situacao !== 'encerrado' || eGestao) && (
         <Box
           component="form"
           noValidate
@@ -103,7 +106,7 @@ export default function AlterarSituacao() {
                 onEscolher={setNova}
               />
             ))}
-            {nova === 'encerrado' && (
+            {nova === 'encerrado' && !eGestao && (
               <Typography sx={{ fontSize: 11, color: cores.vermelho, mt: 0.5 }}>
                 O encerramento fica registrado com a data de hoje. Depois de encerrado, só a gestão reabre o caso.
               </Typography>
@@ -111,7 +114,7 @@ export default function AlterarSituacao() {
           </CampoForm>
 
           <CampoForm
-            rotulo="Justificação da alteração"
+            rotulo="Justificativa da alteração"
             erro={erros.justificativa}
             ajuda={`${justificativa.length}/${LIMITE_JUSTIFICATIVA} caracteres`}
           >
@@ -126,11 +129,18 @@ export default function AlterarSituacao() {
             />
           </CampoForm>
 
+            {eGestao && (
+            <Typography sx={{ fontSize: 12, color: cores.cinzaTexto, bgcolor: cores.fundoInfo, borderRadius: '6px', p: 1, mb: 2 }}>
+              Como Gestão, a alteração é aplicada na hora e registrada no histórico do caso com seu nome,
+              data e hora. Ao encerrar, o caso passa a ser somente leitura para o aluno.
+            </Typography>
+          )}
+
           {semDetalhes && <Alert severity="error" sx={{ mb: 2 }}>{mensagemDeErro(salvar.error)}</Alert>}
 
           <BotoesFormulario
-            rotulo="Alterar"
-            rotuloEnviando="Alterando..."
+            rotulo={eGestao ? 'Salvar' : 'Alterar'}
+            rotuloEnviando={eGestao ? 'Salvando...' : 'Alterando...'}
             enviando={salvar.isPending}
             onCancelar={() => navigate(voltar)}
           />

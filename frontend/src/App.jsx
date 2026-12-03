@@ -5,7 +5,6 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import { useAuth } from './auth/useAuth'
 import { homeDoPerfil } from './auth/perfis'
 import Login from './pages/Login'
-import Home from './pages/Home'
 import EsqueceuSenha from './pages/EsqueceuSenha'
 import PrimeiroAcesso from './pages/PrimeiroAcesso'
 import HomeAluno from './pages/aluno/HomeAluno'
@@ -26,6 +25,14 @@ import AlterarSituacao from './pages/professor/AlterarSituacao'
 import CriarAtividade from './pages/professor/CriarAtividade'
 import AvaliarAtividade from './pages/professor/AvaliarAtividade'
 import RegistrarOrientacao from './pages/professor/RegistrarOrientacao'
+import HomeGestao from './pages/gestao/HomeGestao'
+import CasosGestao from './pages/gestao/CasosGestao'
+import VincularCaso from './pages/gestao/VincularCaso'
+import Cadastros from './pages/gestao/Cadastros'
+import CadastrarAssistido from './pages/gestao/CadastrarAssistido'
+import CadastrarEquipe from './pages/gestao/CadastrarEquipe'
+import AtendimentoInicial from './pages/gestao/AtendimentoInicial'
+import HistoricoAtendimentos from './pages/gestao/HistoricoAtendimentos'
 
 // Só renderiza dentro de ProtectedRoute, então user sempre existe aqui.
 function Raiz() {
@@ -87,7 +94,19 @@ export default function App() {
           </Route>
         </Route>
         <Route element={<ProtectedRoute roles={['gestao']} />}>
-          <Route path="/gestao" element={<Home titulo="Gestão" />} />
+          <Route element={<LayoutPortal />}>
+            <Route path="/gestao" element={<HomeGestao />} />
+            <Route path="/gestao/casos" element={<CasosGestao />} />
+            <Route path="/gestao/casos/:casoId/situacao" element={<AlterarSituacao />} />
+            <Route path="/gestao/casos/:casoId/vinculos" element={<VincularCaso />} />
+            <Route path="/gestao/casos/:casoId/atendimentos/:atendimentoId" element={<VisualizarAtendimento />} />
+            <Route path="/gestao/casos/:casoId/:aba?" element={<DetalheCaso />} />
+            <Route path="/gestao/atendimentos" element={<HistoricoAtendimentos />} />
+            <Route path="/gestao/atendimentos/novo" element={<AtendimentoInicial />} />
+            <Route path="/gestao/cadastros" element={<Cadastros />} />
+            <Route path="/gestao/cadastros/assistido/novo" element={<CadastrarAssistido />} />
+            <Route path="/gestao/cadastros/:perfil/novo" element={<CadastrarEquipe />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
