@@ -13,6 +13,12 @@ caso_aluno = db.Table(
     db.Column("aluno_id", db.Integer, db.ForeignKey("aluno.id"), primary_key=True),
 )
 
+# Destinatários de uma orientação. Sem linhas = vale para todos os alunos do caso.
+orientacao_aluno = db.Table(
+    "orientacao_aluno",
+    db.Column("orientacao_id", db.Integer, db.ForeignKey("orientacao.id"), primary_key=True),
+    db.Column("aluno_id", db.Integer, db.ForeignKey("aluno.id"), primary_key=True),
+)
 
 class Atendimento(db.Model):
     __tablename__ = "atendimento"
@@ -184,6 +190,8 @@ class Orientacao(db.Model):
 
     caso = db.relationship("Caso", back_populates="orientacoes")
     professor = db.relationship("Professor")
+    # Vazio = todos os alunos do caso (inclusive os vinculados depois).
+    destinatarios = db.relationship("Aluno", secondary=orientacao_aluno)
 
 class Historico(db.Model):
     """Rastreabilidade (RF11 / RN-06): quem fez o quê, quando e em qual caso."""

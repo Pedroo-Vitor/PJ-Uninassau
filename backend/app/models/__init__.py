@@ -7,7 +7,8 @@ from .caso import (
     Documento,
     Orientacao,
     Historico,
-    caso_aluno,
+    caso_aluno, 
+    orientacao_aluno,
     SITUACOES_CASO,
     STATUS_ATIVIDADE,
 )
@@ -25,6 +26,7 @@ __all__ = [
     "Orientacao",
     "Historico",
     "caso_aluno",
+    "orientacao_aluno",
     "PERFIS",
     "SITUACOES_CASO",
     "STATUS_ATIVIDADE",
