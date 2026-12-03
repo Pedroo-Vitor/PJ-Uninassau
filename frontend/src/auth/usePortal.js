@@ -7,5 +7,6 @@ export function usePortal() {
     base: homeDoPerfil(user.perfil),
     eAssistido: user.perfil === 'assistido',
     eProfessor: user.perfil === 'professor',
+    eGestao: user.perfil === 'gestao',
   }
 }

@@ -20,8 +20,8 @@ function Linha({ rotulo, children }) {
 }
 
 // Cartão de caso (Home e Meus casos). mostrarAutor: linha "Autor(a)" (só na Home).
-export default function CartaoCaso({ caso, mostrarAutor = false }) {
-  const { base, eProfessor } = usePortal()
+export default function CartaoCaso({ caso, mostrarAutor = false, para, rotuloBotao = 'Ver detalhes do caso' }) {
+  const { base, eProfessor, eGestao } = usePortal()
   const estilo = SITUACOES[caso.situacao] ?? SITUACOES.pendente
   const alunos = caso.alunos.map((a) => a.nome).join(' & ')
   return (
@@ -48,7 +48,7 @@ export default function CartaoCaso({ caso, mostrarAutor = false }) {
       <Typography sx={{ color: cores.cinzaTexto, fontSize: 13, mb: 1.5 }}>
         Área: {caso.area ?? '—'}
       </Typography>
-      {mostrarAutor && <Linha rotulo="Autor(a)">{caso.assistido?.nome}</Linha>}
+      {mostrarAutor && <Linha rotulo={eGestao ? 'Assistido' : 'Autor(a)'}>{caso.assistido?.nome}</Linha>}
       <Linha rotulo={eProfessor ? 'Aluno responsável' : caso.alunos.length > 1 ? 'Estagiários' : 'Estagiário'}>
       {alunos || '—'}
       </Linha>
@@ -56,7 +56,7 @@ export default function CartaoCaso({ caso, mostrarAutor = false }) {
       <Linha rotulo="Abertura">{dataBr(caso.data_abertura)}</Linha>
       <Button
         component={RouterLink}
-        to={`${base}/casos/${caso.id}`}
+        to={para ?? `${base}/casos/${caso.id}`}
         fullWidth
         variant="outlined"
         sx={{
@@ -69,7 +69,7 @@ export default function CartaoCaso({ caso, mostrarAutor = false }) {
           '&:hover': { bgcolor: cores.azulClaro, borderColor: cores.azul },
         }}
       >
-        Ver detalhes do caso
+        {rotuloBotao}
       </Button>
     </Box>
   )
