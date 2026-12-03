@@ -162,8 +162,8 @@ def test_aluno_nao_registra_em_caso_de_outro(client, cenario):
     assert resposta.status_code == 404
 
 
-@pytest.mark.parametrize("credencial", [PROFESSOR, GESTAO, ASSISTIDO])
-def test_so_aluno_registra_atendimento(client, cenario, credencial):
+@pytest.mark.parametrize("credencial", [GESTAO, ASSISTIDO])
+def test_so_aluno_e_professor_registram_atendimento(client, cenario, credencial):
     resposta = client.post(f"/api/casos/{cenario.meu}/atendimentos", json=corpo(),
                            headers=entrar(client, credencial))
     assert resposta.status_code == 403

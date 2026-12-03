@@ -223,7 +223,8 @@ def test_devolver_para_revisao_exige_comentario_e_gera_orientacao(client, cenari
     orientacoes = client.get(f"/api/casos/{cenario.caso}/orientacoes", headers=aluno).get_json()
     assert orientacoes["total"] == 1
     assert "Reveja" in orientacoes["itens"][0]["texto"]
-    assert len(orientacoes["itens"][0]["destinatarios"]) == 2  # Pedro e Lucas
+        # A orientação da devolução vai só para quem fez a atividade
+    assert [d["nome"] for d in orientacoes["itens"][0]["destinatarios"]] == ["Pedro Aluno"]# Pedro e Lucas
 
     reentrega = client.post(f"{url(cenario, atividade)}/entregar", json=ENTREGA, headers=aluno)
     assert reentrega.status_code == 200
@@ -281,7 +282,10 @@ def test_filtros_e_contagens_das_atividades(client, cenario):
     h = entrar(client, ALUNO)
 
     corpo = client.get("/api/atividades", headers=h).get_json()
-    assert corpo["contagens"] == {"todos": 3, "no_prazo": 1, "entregue": 1, "fora_do_prazo": 1}
+    assert corpo["contagens"] == {
+        "todos": 3, "no_prazo": 1, "entregue": 1, "fora_do_prazo": 1,
+        "para_corrigir": 0,  # "Feita" já foi validada: não espera o professor
+    }
     fora = client.get("/api/atividades?filtro=fora_do_prazo", headers=h).get_json()
     assert [a["titulo"] for a in fora["itens"]] == ["Atrasada"]
     assert fora["contagens"]["todos"] == 3  # contagens ignoram o filtro
