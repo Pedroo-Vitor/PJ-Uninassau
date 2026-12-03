@@ -64,6 +64,12 @@ class Assistido(db.Model):
     )
     cpf = db.Column(db.String(14), nullable=False, unique=True)
     telefone = db.Column(db.String(20))
+    # Campos da tela "Cadastrar assistido" (opcionais; linhas antigas ficam nulas).
+    data_nascimento = db.Column(db.Date)
+    endereco = db.Column(db.String(200))  # rua, número, bairro
+    cidade = db.Column(db.String(80))
+    uf = db.Column(db.String(2))
+    observacoes = db.Column(db.Text)
 
     usuario = db.relationship("Usuario", back_populates="assistido")
     atendimentos = db.relationship("Atendimento", back_populates="assistido")

@@ -3,6 +3,7 @@ from sqlalchemy.orm import selectinload
 
 from ..extensions import db
 from ..models.usuario import PERFIL_ASSISTIDO, Assistido, Usuario
+from ..schemas.assistido import CAMPOS_COMPLEMENTARES
 from ..schemas.documentos import somente_digitos
 from .erros import Conflito, DadosInvalidos, NaoEncontrado
 from .usuario_service import email_em_uso, gerar_senha_temporaria, salvar_ou_conflito
@@ -49,7 +50,12 @@ def criar_assistido(dados: dict) -> tuple[Assistido, str | None]:
         nome=dados["nome"], email=email, perfil=PERFIL_ASSISTIDO, primeiro_acesso=True
     )
     usuario.set_senha(senha)
-    assistido = Assistido(usuario=usuario, cpf=dados["cpf"], telefone=dados.get("telefone"))
+    assistido = Assistido(
+        usuario=usuario,
+        cpf=dados["cpf"],
+        telefone=dados.get("telefone"),
+        **{campo: dados.get(campo) for campo in CAMPOS_COMPLEMENTARES},
+    )
     db.session.add(assistido)  # o usuário vai junto (cascade save-update)
     salvar_ou_conflito()
     return assistido, senha_temporaria
@@ -106,6 +112,9 @@ def atualizar_assistido(assistido: Assistido, dados: dict) -> Assistido:
         assistido.cpf = dados["cpf"]
     if "telefone" in dados:
         assistido.telefone = dados["telefone"]
+        for campo in CAMPOS_COMPLEMENTARES:
+            if campo in dados:
+                setattr(assistido, campo, dados[campo])
     salvar_ou_conflito()
     return assistido
 
