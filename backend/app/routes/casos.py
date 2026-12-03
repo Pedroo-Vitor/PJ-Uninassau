@@ -90,6 +90,11 @@ def vincular_aluno(caso_id):
     caso = caso_service.vincular_aluno(g.usuario_atual, caso_id, dados)
     return jsonify(caso=caso_detalhe(caso)), 201
 
+@bp.delete("/casos/<int:caso_id>/alunos/<int:aluno_id>")
+@role_required("gestao")
+def desvincular_aluno(caso_id, aluno_id):
+    caso = caso_service.desvincular_aluno(g.usuario_atual, caso_id, aluno_id)
+    return jsonify(caso=caso_detalhe(caso)), 200
 
 @bp.put("/casos/<int:caso_id>/professor")
 @role_required("gestao")

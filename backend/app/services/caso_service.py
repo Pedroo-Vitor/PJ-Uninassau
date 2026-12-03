@@ -127,6 +127,25 @@ def vincular_aluno(usuario, caso_id, dados) -> Caso:
     salvar_ou_conflito("Este aluno já está vinculado ao caso.")
     return caso
 
+def desvincular_aluno(usuario, caso_id, aluno_id) -> Caso:
+    """Remove o aluno da equipe. O caso não pode ficar sem nenhum aluno responsável."""
+    caso = obter_caso_visivel(usuario, caso_id)
+    _exigir_aberto(caso, "desvincular alunos")
+    aluno = next((a for a in caso.alunos if a.id == aluno_id), None)
+    if aluno is None:
+        raise NaoEncontrado("Este aluno não está vinculado ao caso.")
+    if len(caso.alunos) == 1:
+        raise Conflito(
+            "O caso precisa de pelo menos um aluno responsável. "
+            "Vincule outro aluno antes de remover este."
+        )
+
+    caso.alunos.remove(aluno)
+    historico.registrar(
+        caso.id, usuario.id, "aluno_desvinculado", f"Aluno desvinculado: {aluno.usuario.nome}"
+    )
+    db.session.commit()
+    return caso
 
 def definir_professor(usuario, caso_id, dados) -> Caso:
     caso = obter_caso_visivel(usuario, caso_id)
